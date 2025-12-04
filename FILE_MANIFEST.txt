@@ -3,11 +3,11 @@ MCTS VISUALIZER - COMPLETE PACKAGE
 
 This package contains everything you need for learning and deploying MCTS!
 
-WEB FILES (For Deployment):
+WEB FILES:
 ---------------------------
 □ index.html              - Landing page with MCTS explanation
 □ mcts_visualizer.html    - Interactive visualization tool
-□ docs/mcts-theory.html   - Comprehensive MCTS theory guide (adapted from your PDF)
+□ docs/mcts-theory.html   - Comprehensive MCTS theory guide
 □ docs/how-it-works.html  - Detailed visualizer documentation
 □ docs/how-it-works.md    - Markdown docs (for GitHub)
 
@@ -25,7 +25,7 @@ DOCUMENTATION:
 PROJECT FILES:
 --------------
 □ LICENSE                 - MIT License (update with your name)
-□ .gitignore             - Git ignore rules
+□ .gitignore              - Git ignore rules
 
 WHAT'S INCLUDED:
 ----------------
