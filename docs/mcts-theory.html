@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCTS - Complete Step-by-Step Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; }
+        .board-cell {
+            width: 40px; height: 40px; border: 2px solid #333;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 14px;
+        }
+        .p1-cell { background-color: #ef4444; color: white; }
+        .p2-cell { background-color: #3b82f6; color: white; }
+        .empty-cell { background-color: #86efac; color: #333; }
+        .small-cell { width: 28px; height: 28px; font-size: 11px; border: 1px solid #333; }
+        .tiny-cell { width: 20px; height: 20px; font-size: 9px; border: 1px solid #333; }
+        .node-box {
+            border: 2px solid #666;
+            border-radius: 8px;
+            padding: 8px;
+            background: white;
+            min-width: 100px;
+        }
+        .tree-line { border-left: 2px solid #666; margin-left: 50%; height: 20px; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <div class="mb-4">
+            <a href="../index.html" class="text-blue-600 hover:text-blue-800 font-semibold">← Back to Main</a>
+        </div>
+
+        <header class="bg-white rounded-xl shadow-xl p-8 mb-8">
+            <h1 class="text-4xl font-bold mb-2">Monte Carlo Tree Search</h1>
+            <h2 class="text-2xl text-gray-600 mb-4">Complete Step-by-Step Visual Guide</h2>
+            <p class="text-sm text-gray-500">Adapted for the Simple Pair Game</p>
+        </header>
+
+        <!-- Game Rules -->
+        <section class="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <h2 class="text-3xl font-bold mb-6">The Simple Pair Game</h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-blue-50 p-6 rounded-lg border-2 border-blue-200">
+                    <h3 class="text-xl font-bold mb-4">Game Rules</h3>
+                    <ul class="space-y-2 text-gray-700">
+                        <li><strong>Board:</strong> 4 positions [0, 1, 2, 3]</li>
+                        <li><strong>Players:</strong> Player 1 (Red), Player 2 (Blue)</li>
+                        <li><strong>Goal:</strong> Mark 2 adjacent positions first</li>
+                        <li><strong>Winning pairs:</strong> [0,1], [1,2], or [2,3]</li>
+                        <li><strong>Draw:</strong> Board full, no winner</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-lg border-2 border-gray-200">
+                    <h3 class="text-xl font-bold mb-4">Win/Draw Examples</h3>
+                    <div class="space-y-3 text-sm">
+                        <div>
+                            <div class="mb-1">P1 wins with pair [0,1]:</div>
+                            <div class="flex gap-1">
+                                <div class="board-cell p1-cell">1</div>
+                                <div class="board-cell p1-cell">1</div>
+                                <div class="board-cell p2-cell">2</div>
+                                <div class="board-cell empty-cell"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="mb-1">Draw (board full, no pair):</div>
+                            <div class="flex gap-1">
+                                <div class="board-cell p2-cell">2</div>
+                                <div class="board-cell p1-cell">1</div>
+                                <div class="board-cell empty-cell"></div>
+                                <div class="board-cell p1-cell">1</div>
+                            </div>
+                            <div class="text-xs text-gray-600 mt-1">If P2 plays pos 2 → draw</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MCTS Algorithm Overview -->
+        <section class="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <h2 class="text-3xl font-bold mb-6">MCTS Algorithm - The Four Phases</h2>
+            <div class="grid md:grid-cols-2 gap-4 mb-6">
+                <div class="bg-orange-50 p-4 rounded-lg border-l-4 border-orange-500">
+                    <div class="font-bold text-lg mb-2">1️⃣ Selection</div>
+                    <div class="text-sm text-gray-700">Start at root, use UCB1 to select best child repeatedly until reaching a node that's not fully expanded</div>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg border-l-4 border-green-500">
+                    <div class="font-bold text-lg mb-2">2️⃣ Expansion</div>
+                    <div class="text-sm text-gray-700">Add one new child node for an untried action from the selected node</div>
+                </div>
+                <div class="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                    <div class="font-bold text-lg mb-2">3️⃣ Simulation</div>
+                    <div class="text-sm text-gray-700">From the new node, play randomly until the game ends. Record the result</div>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-500">
+                    <div class="font-bold text-lg mb-2">4️⃣ Backpropagation</div>
+                    <div class="text-sm text-gray-700">Update visit counts (v) and win counts (w) from the new node back up to the root</div>
+                </div>
+            </div>
+
+            <div class="bg-yellow-50 border-2 border-yellow-400 p-6 rounded-lg">
+                <h3 class="text-xl font-bold mb-3">🔑 Critical Concept: Alternating Perspectives</h3>
+                <p class="text-gray-700 mb-3">Each node's win count (w) represents wins for the player who <em>made the move</em> to reach that node.</p>
+                <ul class="text-sm space-y-2 text-gray-700">
+                    <li><strong>• P1 node:</strong> Created by P1's move. If P1 wins simulation, w increases.</li>
+                    <li><strong>• P2 node:</strong> Created by P2's move. If P2 wins simulation, w increases.</li>
+                    <li><strong>• During backprop:</strong> We flip the result (1-result) at each level going up.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Detailed Step-by-Step Walkthrough -->
+        <section class="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <h2 class="text-3xl font-bold mb-6">📊 Complete MCTS Walkthrough - Iteration by Iteration</h2>
+            
+            <div class="bg-purple-50 border-2 border-purple-400 p-6 rounded-lg mb-8">
+                <h3 class="text-2xl font-bold mb-4">Initial State</h3>
+                <div class="mb-4">
+                    <strong>Current Board (Root):</strong>
+                    <div class="flex gap-1 my-2">
+                        <div class="board-cell empty-cell">0</div>
+                        <div class="board-cell empty-cell">1</div>
+                        <div class="board-cell empty-cell">2</div>
+                        <div class="board-cell empty-cell">3</div>
+                    </div>
+                    <p class="text-sm text-gray-600">Player 1's turn. 4 possible moves: positions 0, 1, 2, or 3</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg border-2 border-gray-300">
+                    <div class="text-center mb-4">
+                        <div class="inline-block bg-purple-200 rounded-lg px-6 py-3 border-2 border-purple-600">
+                            <div class="font-bold text-lg">Root</div>
+                            <div class="text-sm">N = 0</div>
+                            <div class="flex gap-0.5 mt-2">
+                                <div class="board-cell empty-cell small-cell">0</div>
+                                <div class="board-cell empty-cell small-cell">1</div>
+                                <div class="board-cell empty-cell small-cell">2</div>
+                                <div class="board-cell empty-cell small-cell">3</div>
+                            </div>
+                            <div class="text-xs text-gray-600 mt-1">P1's turn</div>
+                        </div>
+                    </div>
+                    <div class="text-center text-2xl mb-3">↓</div>
+                    <div class="text-center text-sm text-gray-600 mb-3">4 unvisited children (all UCB1 = ∞)</div>
+                    <div class="flex justify-center gap-2 flex-wrap">
+                        <div class="text-center bg-gray-50 p-2 rounded border-2 border-dashed border-gray-400">
+                            <div class="text-red-600 text-xs font-bold">P1→0</div>
+                            <div class="flex gap-0.5 my-1">
+                                <div class="board-cell p1-cell tiny-cell">1</div>
+                                <div class="board-cell empty-cell tiny-cell">0</div>
+                                <div class="board-cell empty-cell tiny-cell">0</div>
+                                <div class="board-cell empty-cell tiny-cell">0</div>
+                            </div>
+                            <div class="text-xs">v=0, w=0</div>
+                        </div>
+                        <div class="text-center bg-gray-50 p-2 rounded border-2 border-dashed border-gray-400">
+                            <div class="text-red-600 text-xs font-bold">P1→1</div>
+                            <div class="flex gap-0.5 my-1">
+                                <div class="board-cell empty-cell tiny-cell">0</div>
+                                <div class="board-cell p1-cell tiny-cell">1</div>
+                                <div class="board-cell empty-cell tiny-cell">0</div>
+                                <div class="board-cell empty-cell tiny-cell">0</div>
+                            </div>
+                            <div class="text-xs">v=0, w=0</div>
+                        </div>
+                        <div class="text-center bg-gray-50 p-2 rounded border-2 border-dashed border-gray-400">
+                            <div class="text-red-600 text-xs font-bold">P1→2</div>
+                            <div class="flex gap-0.5 my-1">
+                                <div class="board-cell empty-cell tiny-cell">0</div>
+                                <div class="board-cell empty-cell tiny-cell">0</div>
+                                <div class="board-cell p1-cell tiny-cell">1</div>
+                                <div class="board-cell empty-cell tiny-cell">0</div>
+                            </div>
+                            <div class="text-xs">v=0, w=0</div>
+                        </div>
+                        <div class="text-center bg-gray-50 p-2 rounded border-2 border-dashed border-gray-400">
+                            <div class="text-red-600 text-xs font-bold">P1→3</div>
+                            <div class="flex gap-0.5 my-1">
+                                <div class="board-cell empty-cell tiny-cell">0</div>
+                                <div class="board-cell empty-cell tiny-cell">0</div>
+                                <div class="board-cell empty-cell tiny-cell">0</div>
+                                <div class="board-cell p1-cell tiny-cell">1</div>
+                            </div>
+                            <div class="text-xs">v=0, w=0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Iteration 1 -->
+            <div class="bg-orange-50 border-2 border-orange-400 rounded-xl p-6 mb-8">
+                <h3 class="text-2xl font-bold text-orange-800 mb-4">🔄 Iteration 1</h3>
+                
+                <div class="space-y-4">
+                    <div class="bg-white p-4 rounded border-l-4 border-orange-500">
+                        <strong>1️⃣ Selection:</strong> All children have UCB1 = ∞. Select first unvisited: position 0
+                    </div>
+
+                    <div class="bg-white p-4 rounded border-l-4 border-green-500">
+                        <strong>2️⃣ Expansion:</strong> Add child node for "P1 plays position 0"
+                        <div class="mt-2">
+                            <span class="text-sm">Resulting board state:</span>
+                            <div class="flex gap-1 my-1">
+                                <div class="board-cell p1-cell small-cell">1</div>
+                                <div class="board-cell empty-cell small-cell">0</div>
+                                <div class="board-cell empty-cell small-cell">0</div>
+                                <div class="board-cell empty-cell small-cell">0</div>
+                            </div>
+                            <span class="text-xs text-gray-600">Now P2's turn at this node (3 positions available)</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded border-l-4 border-purple-500">
+                        <strong>3️⃣ Simulation:</strong> From [1,0,0,0], play randomly:
+                        <ul class="text-sm mt-2 space-y-1 ml-4">
+                            <li>• P2 plays position 2 → [1,0,2,0]</li>
+                            <li>• P1 plays position 1 → [1,1,2,0] <span class="text-green-600 font-bold">→ P1 WINS!</span> (pair [0,1])</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-4 rounded border-l-4 border-blue-500">
+                        <strong>4️⃣ Backpropagation:</strong> P1 won (result = 1.0)
+                        <ul class="text-sm mt-2 space-y-1 ml-4">
+                            <li>• Node "P1→0": v=1, w=1 <span class="text-gray-600">(P1 node, P1 won → w increases)</span></li>
+                            <li>• Root: N=1</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-gray-100 p-4 rounded mt-4">
+                    <div class="font-bold mb-2">Tree after Iteration 1:</div>
+                    <div class="text-center">
+                        <div class="inline-block bg-purple-200 rounded px-4 py-2 border-2 border-purple-600">
+                            <div class="font-bold">Root (N=1)</div>
+                        </div>
+                        <div class="text-2xl">↓</div>
+                        <div class="flex justify-center gap-3">
+                            <div class="bg-green-200 p-2 rounded border-2 border-green-600 text-sm">
+                                <div class="font-bold">P1→0</div>
+                                <div class="text-xs">v=1, w=1</div>
+                                <div class="text-xs text-green-700">100%</div>
+                            </div>
+                            <div class="bg-gray-100 p-2 rounded border-2 border-dashed text-sm">
+                                <div class="font-bold">P1→1</div>
+                                <div class="text-xs">v=0, w=0</div>
+                            </div>
+                            <div class="bg-gray-100 p-2 rounded border-2 border-dashed text-sm">
+                                <div class="font-bold">P1→2</div>
+                                <div class="text-xs">v=0, w=0</div>
+                            </div>
+                            <div class="bg-gray-100 p-2 rounded border-2 border-dashed text-sm">
+                                <div class="font-bold">P1→3</div>
+                                <div class="text-xs">v=0, w=0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Iteration 2 -->
+            <div class="bg-orange-50 border-2 border-orange-400 rounded-xl p-6 mb-8">
+                <h3 class="text-2xl font-bold text-orange-800 mb-4">🔄 Iteration 2</h3>
+                
+                <div class="space-y-4">
+                    <div class="bg-white p-4 rounded border-l-4 border-orange-500">
+                        <strong>1️⃣ Selection:</strong> Nodes 1, 2, 3 still have UCB1 = ∞. Select position 1
+                    </div>
+
+                    <div class="bg-white p-4 rounded border-l-4 border-green-500">
+                        <strong>2️⃣ Expansion:</strong> Add child node for "P1 plays position 1"
+                        <div class="flex gap-1 my-2">
+                            <div class="board-cell empty-cell small-cell">0</div>
+                            <div class="board-cell p1-cell small-cell">1</div>
+                            <div class="board-cell empty-cell small-cell">0</div>
+                            <div class="board-cell empty-cell small-cell">0</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded border-l-4 border-purple-500">
+                        <strong>3️⃣ Simulation:</strong> From [0,1,0,0]:
+                        <ul class="text-sm mt-2 space-y-1 ml-4">
+                            <li>• P2 plays position 0 → [2,1,0,0]</li>
+                            <li>• P1 plays position 3 → [2,1,0,1]</li>
+                            <li>• P2 plays position 2 → [2,1,2,1] <span class="text-blue-600 font-bold">→ Draw</span> </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-4 rounded border-l-4 border-blue-500">
+                        <strong>4️⃣ Backpropagation:</strong> Draw (result = 0.5 for P1)
+                        <ul class="text-sm mt-2 space-y-1 ml-4">
+                            <li>• Node "P1→1": v=1, w=0.5 <span class="text-gray-600">(P1 node, Draw → w increase by 0.5)</span></li>
+                            <li>• Root: N=2</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-gray-100 p-4 rounded mt-4">
+                    <div class="font-bold mb-2">Tree after Iteration 2:</div>
+                    <div class="text-center text-sm">
+                        <div class="inline-block bg-purple-200 rounded px-4 py-2 border-2 border-purple-600">
+                            <div class="font-bold">Root (N=2)</div>
+                        </div>
+                        <div class="text-xl">↓</div>
+                        <div class="flex justify-center gap-2">
+                            <div class="bg-green-200 p-2 rounded border-2 border-green-600">
+                                <div class="font-bold">P1→0</div>
+                                <div class="text-xs">v=1, w=1</div>
+                                <div class="text-xs">100%</div>
+                            </div>
+                            <div class="bg-red-200 p-2 rounded border-2 border-red-400">
+                                <div class="font-bold">P1→1</div>
+                                <div class="text-xs">v=1, w=0.5</div>
+                                <div class="text-xs">50%</div>
+                            </div>
+                            <div class="bg-gray-100 p-2 rounded border-2 border-dashed">
+                                <div class="font-bold">P1→2</div>
+                                <div class="text-xs">v=0, w=0</div>
+                            </div>
+                            <div class="bg-gray-100 p-2 rounded border-2 border-dashed">
+                                <div class="font-bold">P1→3</div>
+                                <div class="text-xs">v=0, w=0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Iterations 3-4 Summary -->
+            <div class="bg-gray-50 border-2 border-gray-400 rounded-xl p-6 mb-8">
+                <h3 class="text-2xl font-bold mb-4">🔄 Iterations 3-4 (Summary)</h3>
+                
+                <div class="space-y-3 text-sm">
+                    <div class="bg-white p-3 rounded">
+                        <strong>Iteration 3:</strong> Expand P1→2, simulate → P1 wins → v=1, w=1
+                    </div>
+                    <div class="bg-white p-3 rounded">
+                        <strong>Iteration 4:</strong> Expand P1→3, simulate → P1 loses → v=1, w=0
+                    </div>
+                </div>
+
+                <div class="bg-gray-100 p-4 rounded mt-4">
+                    <div class="font-bold mb-3 text-center">Tree after Iteration 4 (all root children visited once):</div>
+                    <div class="text-center text-sm">
+                        <div class="inline-block bg-purple-200 rounded px-4 py-2 border-2 border-purple-600">
+                            <div class="font-bold">Root (N=4)</div>
+                        </div>
+                        <div class="text-xl">↓</div>
+                        <div class="flex justify-center gap-2">
+                            <div class="bg-green-200 p-2 rounded">
+                                <div class="font-bold">P1→0</div>
+                                <div class="text-xs">v=1, w=1</div>
+                                <div class="text-xs font-bold">100%</div>
+                            </div>
+                            <div class="bg-red-200 p-2 rounded">
+                                <div class="font-bold">P1→1</div>
+                                <div class="text-xs">v=1, w=0.5</div>
+                                <div class="text-xs">50%</div>
+                            </div>
+                            <div class="bg-green-200 p-2 rounded">
+                                <div class="font-bold">P1→2</div>
+                                <div class="text-xs">v=1, w=1</div>
+                                <div class="text-xs font-bold">100%</div>
+                            </div>
+                            <div class="bg-red-200 p-2 rounded">
+                                <div class="font-bold">P1→3</div>
+                                <div class="text-xs">v=1, w=0</div>
+                                <div class="text-xs">0%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Iteration 5 - UCB1 Selection -->
+            <div class="bg-blue-50 border-2 border-blue-400 rounded-xl p-6 mb-8">
+                <h3 class="text-2xl font-bold text-blue-800 mb-4">🔄 Iteration 5 - First Real UCB1 Selection</h3>
+                
+                <div class="bg-white p-6 rounded-lg mb-4">
+                    <div class="font-bold mb-3">Calculate UCB1 for each root child (c = √2 ≈ 1.414):</div>
+                    <div class="space-y-2 text-sm font-mono">
+                        <div>UCB1(P1→0) = 1/1 + √2 × √(ln 4/1) = 1.000 + 1.664 = <strong>2.664</strong></div>
+                        <div>UCB1(P1→1) = 0.5/1 + √2 × √(ln 4/1) = 0.500 + 1.664 = <strong>2.164</strong></div>
+                        <div>UCB1(P1→2) = 1/1 + √2 × √(ln 4/1) = 1.000 + 1.664 = <strong>2.664</strong></div>
+                        <div>UCB1(P1→3) = 0/1 + √2 × √(ln 4/1) = 0.000 + 1.664 = <strong>1.664</strong></div>
+                    </div>
+                    <div class="mt-3 text-sm">
+                        <strong>Tie between P1→0 and P1→2.</strong> Randomly select <strong>P1→0</strong>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-white p-4 rounded border-l-4 border-orange-500">
+                        <strong>1️⃣ Selection:</strong> Select P1→0 (UCB1 = 2.664). This node is NOT fully expanded yet (has unvisited children).
+                    </div>
+
+                    <div class="bg-white p-4 rounded border-l-4 border-green-500">
+                        <strong>2️⃣ Expansion:</strong> Expand one of P2's possible moves from [1,0,0,0].
+                        <div class="mt-2 text-sm">P2 can play positions 1, 2, or 3. Select position 1.</div>
+                        <div class="mt-2">
+                            <span class="text-sm">New board state:</span>
+                            <div class="flex gap-1 my-1">
+                                <div class="board-cell p1-cell small-cell">1</div>
+                                <div class="board-cell p2-cell small-cell">2</div>
+                                <div class="board-cell empty-cell small-cell">0</div>
+                                <div class="board-cell empty-cell small-cell">0</div>
+                            </div>
+                            <span class="text-xs text-gray-600">Now P1's turn (2 positions available: 2, 3)</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded border-l-4 border-purple-500">
+                        <strong>3️⃣ Simulation:</strong> From [1,2,0,0]:
+                        <ul class="text-sm mt-2 space-y-1 ml-4">
+                            <li>• P1 plays position 3 → [1,2,0,1] 
+                            <li>• P2 plays position 3 → [1,2,2,1] <span class="text-green-600 font-bold">→ P2 WINS</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-4 rounded border-l-4 border-blue-500">
+                        <strong>4️⃣ Backpropagation:</strong> P2 won (result = 1.0 for P2)
+                        <ul class="text-sm mt-2 space-y-1 ml-4">
+                            <li>• New node "P2→1" (from [1,0,0,0]): v=1, w=1 <span class="text-gray-600">(P2 node, P2 won → w=1)</span></li>
+                            <li>• Parent "P1→0": v=2, w=1 <span class="text-gray-600">(flip result: 1-1=0, so w is unchanged)</span></li>
+                            <li>• Root: N=5</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-gray-100 p-4 rounded mt-4">
+                    <div class="font-bold mb-3 text-center">Tree after Iteration 5 (now with depth 2):</div>
+                    <div class="text-center text-sm">
+                        <div class="inline-block bg-purple-200 rounded px-3 py-2 border-2 border-purple-600 mb-2">
+                            <div class="font-bold">Root (N=5)</div>
+                        </div>
+                        <div>↓</div>
+                        <div class="flex justify-center gap-2 mb-2">
+                            <div class="bg-yellow-100 p-2 rounded border-2 border-green-600">
+                                <div class="font-bold">P1→0</div>
+                                <div class="text-xs">v=2, w=1</div>
+                                <div class="text-xs font-bold">50%</div>
+                                <div class="text-xs mt-1">↓</div>
+                                <div class="bg-red-100 p-1 rounded text-xs border border-red-300">
+                                    <div>P2→1</div>
+                                    <div>v=1, w=1</div>
+                                </div>
+                            </div>
+                            <div class="bg-yellow-100 p-2 rounded">
+                                <div class="font-bold">P1→1</div>
+                                <div class="text-xs">v=1, w=0.5</div>
+                                <div class="text-xs">50%</div>
+                            </div>
+                            <div class="bg-green-200 p-2 rounded">
+                                <div class="font-bold">P1→2</div>
+                                <div class="text-xs">v=1, w=1</div>
+                                <div class="text-xs">100%</div>
+                            </div>
+                            <div class="bg-red-200 p-2 rounded">
+                                <div class="font-bold">P1→3</div>
+                                <div class="text-xs">v=1, w=0</div>
+                                <div class="text-xs">0%</div>
+                            </div>
+                        </div>
+                        <div class="text-xs text-gray-600 mt-2">Tree is now growing deeper on promising branches!</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Later iterations summary -->
+            <div class="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-purple-400 rounded-xl p-6 mb-8">
+                <h3 class="text-2xl font-bold mb-4">🔄 Iterations 6-50 (Continued Growth)</h3>
+                
+                <div class="bg-white p-4 rounded mb-4">
+                    <p class="text-gray-700 mb-3">As iterations continue, MCTS will:</p>
+                    <ul class="space-y-2 text-sm text-gray-700 ml-4">
+                        <li>• Explore promising branches</li>
+                        <li>• Occasionally revisit bad moves due to exploration term</li>
+                        <li>• Refine statistics as visit counts increase</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-100 p-6 rounded">
+                    <div class="font-bold mb-4 text-center text-lg">Final Tree after 50 iterations (example):</div>
+                    
+                    <div class="text-center text-sm">
+                        <div class="inline-block bg-purple-300 rounded px-4 py-2 border-2 border-purple-700 mb-3">
+                            <div class="font-bold text-lg">Root (N=50)</div>
+                        </div>
+                        <div class="text-xl mb-2">↓</div>
+                        <div class="flex justify-center gap-3 flex-wrap">
+                            <div class="bg-red-300 p-3 rounded border-3 border-red-700">
+                                <div class="font-bold">P1→0</div>
+                                <div>v=10, w=5.5</div>
+                                <div class="font-bold text-red-600">55%</div>
+                            </div>
+                            <div class="bg-green-300 p-2 rounded border-2 border-green-700">
+                                <div class="font-bold">P1→1</div>
+                                <div>v=17, w=15</div>
+                                <div class="font-bold text-green-800">88%</div>
+                            </div>
+                            <div class="bg-green-200 p-3 rounded border-3 border-green-700">
+                                <div class="font-bold">P1→2</div>
+                                <div>v=16, w=13.5</div>
+                                <div>84%</div>
+                            </div>
+                            <div class="bg-red-200 p-3 rounded">
+                                <div class="font-bold">P1→3</div>
+                                <div>v=7, w=2.5</div>
+                                <div>36%</div>
+                            </div>
+                        </div>
+                        <div class="mt-6 bg-yellow-100 inline-block px-6 py-3 rounded-lg border-2 border-yellow-400">
+                            <div class="font-bold text-lg">🏆 Best Move (most visits): Position 1</div>
+                            <div class="text-sm text-gray-700">17 visits, 88% win rate</div>
+                            <div class="mb-4">
+                            <strong>Player 1 move:</strong>
+                            <div class="flex justify-center gap-3 flex-wrap">
+                                <div class="flex gap-1 my-2">
+                                <div class="board-cell empty-cell">0</div>
+                                <div class="board-cell p1-cell">1</div>
+                                <div class="board-cell empty-cell">2</div>
+                                <div class="board-cell empty-cell">3</div>
+                            </div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- UCB1 Formula Section -->
+        <section class="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <h2 class="text-3xl font-bold mb-6">The UCB1 Formula</h2>
+            
+            <div class="bg-gradient-to-r from-blue-50 to-purple-50 p-8 rounded-xl mb-6">
+                <div class="text-center text-3xl mb-6 font-mono">
+                    <div>
+                    <p><math>
+                        <mrow>
+                            <mi>UCB1</mi>
+                            <mo>(</mo>
+                            <mi>i</mi>
+                            <mo>)</mo>
+                            <mo>=</mo>
+                            <mfrac class="text-blue-600">
+                            <msub><mi>w</mi><mi>i</mi></msub>
+                            <msub><mi>n</mi><mi>i</mi></msub>
+                            </mfrac>
+                            <mo>+</mo>
+                            <mi>c</mi>
+                            <msqrt>
+                            <mfrac class="text-green-600">
+                                <mrow>
+                                <mi>ln</mi>
+                                <msub>
+                                <mi>n</mi>
+                                <msub><mi>p</mi><mi>i</mi></msub>
+                                </msub>
+                                </mrow>
+                                <msub>
+                                <mi>n</mi>
+                                <mi>i</mi>
+                                </msub>
+                            </mfrac>
+                            </msqrt>
+                        </mrow>
+                        </math>
+                    </p>
+                    </div>
+                    </div>
+                
+                <div class="grid md:grid-cols-2 gap-6 text-sm">
+                    <div>
+                        <strong>w<sub>i</sub></strong>: wins for node i (player's perspective)<br>
+                        <strong>n<sub>i</sub></strong>: visits to node i<br>
+                    </div>
+                    <div>
+                        <strong><math><msub>
+                                <mi>n</mi>
+                                <msub><mi>p</mi><mi>i</mi></msub>
+                                </msub></math></strong>: total visits to parent of node i<br>
+                        <strong>c</strong>: exploration constant (typically √2)
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-blue-50 p-6 rounded-lg border-2 border-blue-300">
+                    <h3 class="font-bold text-lg mb-3">Exploitation Term</h3>
+                    <math display="block" class="text-2xl text-center mb-3">
+                        <mfrac>
+                        <msub><mi>w</mi><mi>i</mi></msub>
+                        <msub><mi>n</mi><mi>i</mi></msub>
+                        </mfrac>
+                    </math>
+                    <p class="text-sm text-gray-700">Win rate. Favors moves that have performed well in past simulations.</p>
+                </div>
+                
+                <div class="bg-green-50 p-6 rounded-lg border-2 border-green-300">
+                    <h3 class="font-bold text-lg mb-3">Exploration Term</h3>
+                    <math display="block" class="text-2xl text-center mb-3">
+                        <mrow>
+                        <mi>c</mi> 
+                        <msqrt>
+                            <mfrac>
+                                <mrow>
+                                <mi>ln</mi>
+                                <msub>
+                                <mi>n</mi>
+                                <msub><mi>p</mi><mi>i</mi></msub>
+                                </msub>
+                                </mrow>
+                                <msub>
+                                <mi>n</mi>
+                                <mi>i</mi>
+                                </msub>
+                            </mfrac>
+                        </msqrt>
+                        </mrow>
+                    </math>
+                    <p class="text-sm text-gray-700">Exploration bonus. Grows as parent N increases but child n<sub>i</sub> stays low, encouraging exploration of rarely-visited nodes.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Move Selection -->
+        <section class="bg-white rounded-xl shadow-lg p-8 mb-8">
+            <h2 class="text-3xl font-bold mb-6">Final Move Selection Strategies</h2>
+            
+            <div class="space-y-4">
+                <div class="bg-green-50 border-2 border-green-400 p-6 rounded-lg">
+                    <h3 class="text-xl font-bold text-green-800 mb-3">✅ Most Visits (Recommended)</h3>
+                    <math display="block" class="text-center text-xl mb-3">
+                        <mrow>
+                            <mtext>Best</mtext>
+                            <mo>=</mo>
+                            <mrow>
+                            <munder>
+                                <mo form="prefix" movablelimits="true">arg max</mo>
+                                <mi>i</mi>
+                            </munder>
+                            <msub>
+                                <mi>v</mi>
+                                <mi>i</mi>
+                            </msub>
+                            </mrow>
+                        </mrow>
+                    </math>
+                    <p class="text-sm text-gray-700 mb-2">Select the child with the highest visit count.</p>
+                    <p class="text-sm text-gray-600"><strong>Why it works:</strong> Visit counts are stable, and UCB1 naturally directs visits to promising moves. A highly-visited node has been thoroughly explored.</p>
+                </div>
+
+                <div class="bg-yellow-50 border-2 border-yellow-400 p-6 rounded-lg">
+                    <h3 class="text-xl font-bold text-yellow-800 mb-3">⚠️ Highest Win Rate</h3>
+                    <math display="block" class="text-center text-xl mb-3">
+                    <mrow>
+                        <mtext>Best</mtext>
+                        <mo>=</mo>
+                        <mrow>
+                        <msub>
+                            <mo form="prefix">argmax</mo>
+                            <mi>i</mi>
+                        </msub>
+                        <mo>(</mo>
+                        <mfrac>
+                            <msub><mi>w</mi><mi>i</mi></msub>
+                            <msub><mi>v</mi><mi>i</mi></msub>
+                        </mfrac>
+                        <mo>)</mo>
+                        </mrow>
+                    </mrow>
+                    </math>
+                    <p class="text-sm text-gray-700 mb-2">Select the child with the highest win rate.</p>
+                    <p class="text-sm text-gray-600"><strong>Caution:</strong> Can be unreliable for low-visit nodes. A node with v=1, w=1 has 100% win rate but very limited information.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Key Insights -->
+        <section class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl shadow-lg p-8 mb-8">
+            <h2 class="text-3xl font-bold mb-6">🎯 Key Insights</h2>
+            
+            <div class="space-y-4">
+                <div class="bg-white p-6 rounded-lg border-l-4 border-blue-500">
+                    <strong class="text-lg">Why MCTS is Powerful:</strong>
+                    <ul class="mt-2 space-y-2 text-sm text-gray-700 ml-4">
+                        <li>• <strong>No evaluation function needed:</strong> Random playouts estimate position value</li>
+                        <li>• <strong>Adaptive:</strong> Focuses computation on promising branches automatically</li>
+                        <li>• <strong>Anytime:</strong> Can return best move found so far at any point</li>
+                        <li>• <strong>Asymmetric growth:</strong> Good moves get deep trees, bad moves stay shallow</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg border-l-4 border-green-500">
+                    <strong class="text-lg">Understanding the Tree:</strong>
+                    <ul class="mt-2 space-y-2 text-sm text-gray-700 ml-4">
+                        <li>• <strong>Early iterations (1-20):</strong> Exploring all options, unstable statistics</li>
+                        <li>• <strong>Middle iterations (20-60):</strong> Clear favorites emerge, deeper exploration</li>
+                        <li>• <strong>Late iterations (60+):</strong> Focus on 1-2 best moves, very deep search</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg border-l-4 border-purple-500">
+                    <strong class="text-lg">Perspective Flipping is Critical:</strong>
+                    <p class="mt-2 text-sm text-gray-700">Each node tracks wins from <em>its player's</em> perspective. During backpropagation, we flip the result (1-result) at each level. This implements minimax thinking: what's good for P1 is bad for P2!</p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="bg-white rounded-xl shadow-lg p-6 text-center">
+            <div class="space-y-4">
+                <a href="../mcts_visualizer.html" class="inline-block bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-lg font-bold text-lg hover:from-blue-700 hover:to-purple-700 transition">
+                    Try the Interactive Visualizer →
+                </a>
+                <div class="flex justify-center gap-6 text-sm">
+                    <a href="../index.html" class="text-blue-600 hover:text-blue-800">Main Page</a>
+                    <a href="how-it-works.html" class="text-blue-600 hover:text-blue-800">How the Visualizer Works</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

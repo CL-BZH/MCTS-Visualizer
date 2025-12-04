@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How the Visualization Works - MCTS Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .content-section {
+            scroll-margin-top: 80px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-slate-100">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- Back link -->
+        <div class="mb-4">
+            <a href="../index.html" class="text-blue-600 hover:text-blue-800 font-semibold">← Back to Main Page</a>
+        </div>
+
+        <!-- Header -->
+        <header class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">How the Visualization Works</h1>
+            <p class="text-lg text-gray-600">A detailed guide to understanding and using the MCTS Visualizer</p>
+        </header>
+
+        <!-- Table of Contents -->
+        <nav class="bg-white rounded-xl shadow-lg p-6 mb-8 sticky top-4 z-10">
+            <h2 class="text-xl font-bold text-gray-800 mb-4">Table of Contents</h2>
+            <ul class="space-y-2 text-sm">
+                <li><a href="#ui-overview" class="text-blue-600 hover:text-blue-800">User Interface Overview</a></li>
+                <li><a href="#tree-viz" class="text-blue-600 hover:text-blue-800">Tree Visualization</a></li>
+                <li><a href="#colors" class="text-blue-600 hover:text-blue-800">Color Coding</a></li>
+                <li><a href="#stats" class="text-blue-600 hover:text-blue-800">Understanding Node Statistics</a></li>
+                <li><a href="#phases" class="text-blue-600 hover:text-blue-800">MCTS Phases in Detail</a></li>
+                <li><a href="#step-by-step" class="text-blue-600 hover:text-blue-800">Step-by-Step Mode</a></li>
+                <li><a href="#tree-growth" class="text-blue-600 hover:text-blue-800">Interpreting Tree Growth</a></li>
+                <li><a href="#advanced" class="text-blue-600 hover:text-blue-800">Advanced Features</a></li>
+            </ul>
+        </nav>
+
+        <main class="space-y-8">
+            <!-- User Interface Overview -->
+            <section id="ui-overview" class="bg-white rounded-xl shadow-lg p-8 content-section">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">User Interface Overview</h2>
+                
+                <div class="space-y-6">
+                    <div class="border-l-4 border-blue-500 pl-4">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Left Panel: Controls and Information</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li><strong>Game State</strong>: Shows the current board and whose turn it is</li>
+                            <li><strong>Controls</strong>: Adjust iterations, speed, and algorithm settings</li>
+                            <li><strong>Selected Node</strong>: Details about the node you clicked on</li>
+                        </ul>
+                    </div>
+
+                    <div class="border-l-4 border-green-500 pl-4">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Center Panel: Search Tree</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>Visual representation of the MCTS tree</li>
+                            <li>Each node represents a game state</li>
+                            <li>Edges show possible moves</li>
+                            <li>Auto-scales to fit the entire tree</li>
+                        </ul>
+                    </div>
+
+                    <div class="border-l-4 border-purple-500 pl-4">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Bottom Panel: Activity Log</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>Real-time log of MCTS operations</li>
+                            <li>Shows which iteration is running</li>
+                            <li>Reports final move selections</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tree Visualization -->
+            <section id="tree-viz" class="bg-white rounded-xl shadow-lg p-8 content-section">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Tree Visualization</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Tree Layout</h3>
+                        <p class="text-gray-700">The tree grows from top to bottom:</p>
+                        <ul class="list-disc list-inside text-gray-700 ml-4 mt-2 space-y-1">
+                            <li><strong>Root node</strong> (top): Current game state</li>
+                            <li><strong>Children</strong>: Possible next states after one move</li>
+                            <li><strong>Grandchildren</strong>: States two moves ahead</li>
+                            <li>And so on...</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Automatic Scaling</h3>
+                        <p class="text-gray-700">As the tree grows, the visualization automatically:</p>
+                        <ol class="list-decimal list-inside text-gray-700 ml-4 mt-2 space-y-1">
+                            <li>Calculates the space needed for all nodes</li>
+                            <li>Scales down if necessary to fit the canvas</li>
+                            <li>Centers the tree for optimal viewing</li>
+                            <li>Maintains a minimum size (50% of original) for readability</li>
+                        </ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Color Coding -->
+            <section id="colors" class="bg-white rounded-xl shadow-lg p-8 content-section">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Color Coding</h2>
+                
+                <h3 class="text-xl font-semibold text-gray-800 mb-4">Node Colors</h3>
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                        <div class="w-6 h-6 bg-red-500 rounded-full flex-shrink-0 mt-1"></div>
+                        <div>
+                            <strong class="text-gray-800">Red (Player 1)</strong>
+                            <p class="text-sm text-gray-600">It's Player 2's turn at this state (Player 1 just played)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                        <div class="w-6 h-6 bg-blue-500 rounded-full flex-shrink-0 mt-1"></div>
+                        <div>
+                            <strong class="text-gray-800">Blue (Player 2)</strong>
+                            <p class="text-sm text-gray-600">It's Player 1's turn at this state (Player 2 just played)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                        <div class="w-6 h-6 bg-gray-500 rounded-full flex-shrink-0 mt-1"></div>
+                        <div>
+                            <strong class="text-gray-800">Gray (Root)</strong>
+                            <p class="text-sm text-gray-600">The current game state where MCTS starts</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                        <div class="w-6 h-6 bg-green-500 rounded-full flex-shrink-0 mt-1"></div>
+                        <div>
+                            <strong class="text-gray-800">Green (Backpropagation)</strong>
+                            <p class="text-sm text-gray-600">Node currently being updated with simulation results</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                        <div class="w-6 h-6 bg-orange-500 rounded-full flex-shrink-0 mt-1"></div>
+                        <div>
+                            <strong class="text-gray-800">Orange (Selection)</strong>
+                            <p class="text-sm text-gray-600">Node in the selection path or being expanded</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                        <div class="w-6 h-6 bg-purple-500 rounded-full flex-shrink-0 mt-1"></div>
+                        <div>
+                            <strong class="text-gray-800">Purple (Selected)</strong>
+                            <p class="text-sm text-gray-600">Node you clicked on for detailed view</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Understanding Node Statistics -->
+            <section id="stats" class="bg-white rounded-xl shadow-lg p-8 content-section">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Understanding Node Statistics</h2>
+                
+                <div class="space-y-6">
+                    <div class="bg-gray-50 p-6 rounded-lg">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">What Each Node Shows</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="font-semibold text-gray-800 mb-2">Top: Action Label</h4>
+                                <div class="bg-white p-3 rounded border border-gray-300 font-mono text-center">
+                                    [2]
+                                </div>
+                                <p class="text-sm text-gray-600 mt-2">The position that was played to reach this state (0-3)</p>
+                            </div>
+
+                            <div>
+                                <h4 class="font-semibold text-gray-800 mb-2">Inside the Node (for non-root nodes):</h4>
+                                <div class="bg-white p-3 rounded border border-gray-300 font-mono text-sm space-y-1">
+                                    <div>V:15  <span class="text-gray-600">← Visit count</span></div>
+                                    <div>W:8.5 <span class="text-gray-600">← Win count</span></div>
+                                    <div>57%   <span class="text-gray-600">← Win rate</span></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 class="font-semibold text-gray-800 mb-2">Below the Node:</h4>
+                                <div class="bg-white p-3 rounded border border-gray-300 font-mono text-sm space-y-1">
+                                    <div>[0,1,0,0] <span class="text-gray-600">← Board state</span></div>
+                                    <div class="text-blue-600">P2 <span class="text-gray-600">← Next player</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Interpreting Statistics</h3>
+                        <ul class="space-y-2 text-gray-700">
+                            <li><strong>High visit count</strong>: MCTS thinks this branch is important</li>
+                            <li><strong>High win rate</strong>: This move has performed well in simulations</li>
+                            <li><strong>Low visits, high win rate</strong>: Promising but under-explored</li>
+                            <li><strong>High visits, low win rate</strong>: Thoroughly explored but not performing well</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MCTS Phases -->
+            <section id="phases" class="bg-white rounded-xl shadow-lg p-8 content-section">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">MCTS Phases in Detail</h2>
+                
+                <div class="space-y-6">
+                    <!-- Selection -->
+                    <div class="border-l-4 border-orange-500 pl-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">🔍 Phase 1: Selection</h3>
+                        <p class="text-gray-700 mb-3">
+                            <strong>What happens:</strong> Start at the root and traverse the tree by selecting the most promising child nodes using the UCB1 formula until reaching a node that isn't fully expanded.
+                        </p>
+                        <div class="bg-orange-50 p-4 rounded-lg">
+                            <p class="font-semibold text-gray-800 mb-2">Visual cues:</p>
+                            <ul class="list-disc list-inside text-gray-700 space-y-1">
+                                <li>Selected nodes turn orange</li>
+                                <li>Path is highlighted with thick orange lines</li>
+                                <li>Selection box appears showing the path taken</li>
+                                <li>UCB values displayed for each node selected</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Expansion -->
+                    <div class="border-l-4 border-green-500 pl-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">✨ Phase 2: Expansion</h3>
+                        <p class="text-gray-700 mb-3">
+                            <strong>What happens:</strong> Add a new child node to the tree by selecting one of the unexplored moves from the current position.
+                        </p>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="font-semibold text-gray-800 mb-2">Visual cues:</p>
+                            <ul class="list-disc list-inside text-gray-700 space-y-1">
+                                <li>New node appears in the tree with initial statistics (V:0)</li>
+                                <li>Marked with a green checkmark ✨ in the selection path</li>
+                                <li>This new node becomes the starting point for simulation</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Simulation -->
+                    <div class="border-l-4 border-purple-500 pl-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">🎲 Phase 3: Simulation (Rollout)</h3>
+                        <p class="text-gray-700 mb-3">
+                            <strong>What happens:</strong> From the expanded node, simulate a complete game by making random moves (or heuristic-guided moves) until the game ends.
+                        </p>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <p class="font-semibold text-gray-800 mb-2">Visual cues:</p>
+                            <ul class="list-disc list-inside text-gray-700 space-y-1">
+                                <li>Simulation box appears showing starting board, moves, and result</li>
+                                <li>Moves are shown as they're played (in step-by-step mode)</li>
+                                <li>Final result displayed: who won or if it's a draw</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Backpropagation -->
+                    <div class="border-l-4 border-blue-500 pl-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-3">⬆️ Phase 4: Backpropagation</h3>
+                        <p class="text-gray-700 mb-3">
+                            <strong>What happens:</strong> Propagate the simulation result back up the tree, updating visit counts and win statistics for all nodes along the path.
+                        </p>
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="font-semibold text-gray-800 mb-2">Visual cues:</p>
+                            <ul class="list-disc list-inside text-gray-700 space-y-1">
+                                <li>Nodes turn green as they're updated</li>
+                                <li>Path highlighted with thick green lines</li>
+                                <li>You can see statistics change in real-time</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step-by-Step Mode -->
+            <section id="step-by-step" class="bg-white rounded-xl shadow-lg p-8 content-section">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Step-by-Step Mode</h2>
+                
+                <div class="bg-gradient-to-r from-yellow-50 to-orange-50 p-6 rounded-lg border-2 border-yellow-200 mb-6">
+                    <p class="text-lg font-semibold text-gray-800 mb-2">Enable this mode for maximum educational value!</p>
+                    <p class="text-gray-700">Each MCTS iteration pauses at the start of each phase, letting you manually click through each step to understand exactly what the algorithm does.</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h3 class="font-semibold text-gray-800 mb-2">During Selection:</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li><strong>Next Select</strong>: Show the next node in the selection path</li>
+                            <li><strong>Finish Selection</strong>: Skip to the end of selection phase</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h3 class="font-semibold text-gray-800 mb-2">During Simulation:</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li><strong>Next Sim Step</strong>: Reveal the next move in the rollout</li>
+                            <li><strong>Finish Simulation</strong>: Skip to the simulation result</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h3 class="font-semibold text-gray-800 mb-2">During Backpropagation:</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li><strong>Next Backprop</strong>: Update the next node in the path</li>
+                            <li><strong>Finish Backprop</strong>: Complete all remaining updates</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tree Growth -->
+            <section id="tree-growth" class="bg-white rounded-xl shadow-lg p-8 content-section">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Interpreting Tree Growth</h2>
+                
+                <div class="space-y-6">
+                    <div class="border-l-4 border-blue-500 pl-4">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Early Iterations (1-20)</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>Tree is shallow and wide</li>
+                            <li>Many first-level nodes get explored</li>
+                            <li>Win rates are unstable (based on few simulations)</li>
+                            <li>Algorithm is exploring all options</li>
+                        </ul>
+                    </div>
+
+                    <div class="border-l-4 border-green-500 pl-4">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Middle Iterations (20-60)</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>Tree starts growing deeper</li>
+                            <li>Some branches get more visits than others</li>
+                            <li>Win rates stabilize</li>
+                            <li>Clear favorites emerge at the first level</li>
+                        </ul>
+                    </div>
+
+                    <div class="border-l-4 border-purple-500 pl-4">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Late Iterations (60-100)</h3>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>Most effort on 1-2 promising branches</li>
+                            <li>Deep exploration of best lines</li>
+                            <li>Other branches mostly ignored</li>
+                            <li>Win rates are reliable</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-lg border border-blue-200 mt-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-2">Why Asymmetric Growth is Good</h3>
+                        <p class="text-gray-700 mb-2">MCTS naturally creates asymmetric trees:</p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>Good moves get deeper subtrees (more exploration)</li>
+                            <li>Bad moves stay shallow (minimal exploration)</li>
+                            <li>This is <strong>efficient</strong>: computation focused where it matters</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Advanced Features -->
+            <section id="advanced" class="bg-white rounded-xl shadow-lg p-8 content-section">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Advanced Features</h2>
+                
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-3">Selected Node Details</h3>
+                        <p class="text-gray-700">As MCTS runs, the "Selected Node" panel on the left shows details for the currently processing node. You can see the exact board state, visit count, win rate, and statistics for each node as it's selected, expanded, or backpropagated.</p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-3">Player 2 Engine</h3>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="text-gray-700 mb-2">Choose between:</p>
+                            <ul class="list-disc list-inside text-gray-700 space-y-1">
+                                <li><strong>Random</strong>: Player 2 makes random legal moves</li>
+                                <li><strong>MCTS</strong>: Player 2 also uses MCTS (watch AI vs AI!)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-800 mb-3">Heuristic Rollout</h3>
+                        <p class="text-gray-700 mb-2">Enable for smarter simulations that:</p>
+                        <ol class="list-decimal list-inside text-gray-700 ml-4 space-y-1">
+                            <li>Take winning moves immediately</li>
+                            <li>Block opponent from winning</li>
+                            <li>Create double threats</li>
+                            <li>Fall back to random for other situations</li>
+                        </ol>
+                        <p class="text-gray-600 text-sm mt-2">This can help MCTS converge faster to better moves.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Common Questions -->
+            <section class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Common Questions</h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-2">Why does MCTS visit bad moves?</h3>
+                        <p class="text-gray-700">MCTS must balance exploration and exploitation. Even moves that look bad need some visits to confirm they're actually bad. The UCB1 formula ensures rarely-visited moves get occasional attention.</p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-2">Why do win rates change?</h3>
+                        <p class="text-gray-700">Early win rates are based on few simulations and are unreliable. As visits increase, win rates converge to their true values through the law of large numbers.</p>
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-2">What's a "good" win rate?</h3>
+                        <ul class="list-disc list-inside text-gray-700 ml-4 space-y-1">
+                            <li><strong>50%</strong>: Probably a draw or equal position</li>
+                            <li><strong>60-70%</strong>: Slight advantage</li>
+                            <li><strong>80%+</strong>: Strong advantage</li>
+                            <li><strong>90%+</strong>: Nearly winning position</li>
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="font-semibold text-gray-800 mb-2">How many iterations do I need?</h3>
+                        <ul class="list-disc list-inside text-gray-700 ml-4 space-y-1">
+                            <li><strong>10-20</strong>: Get a rough idea of best moves</li>
+                            <li><strong>40-60</strong>: Reasonable confidence</li>
+                            <li><strong>80-100</strong>: High confidence for strong play</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Back to top -->
+        <div class="text-center mt-12 mb-8">
+            <a href="#" class="text-blue-600 hover:text-blue-800 font-semibold">↑ Back to Top</a>
+        </div>
+
+        <!-- Footer Navigation -->
+        <footer class="bg-white rounded-xl shadow-lg p-6 text-center">
+            <div class="space-y-4">
+                <div>
+                    <a href="../index.html" class="text-blue-600 hover:text-blue-800 font-semibold text-lg">← Back to Main Page</a>
+                </div>
+                <div>
+                    <a href="../mcts_visualizer.html" class="inline-block bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition">
+                        Try the Visualizer →
+                    </a>
+                </div>
+                <p class="text-gray-600 text-sm mt-4">
+                    Questions or suggestions? Open an issue on <a href="https://github.com/CL-BZH/MCTS-Visualizer" class="text-blue-600 hover:text-blue-800 underline">GitHub</a>
+                </p>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>

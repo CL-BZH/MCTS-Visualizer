@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCTS Algorithm Visualizer - Learn Monte Carlo Tree Search</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-5xl">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <h1 class="text-5xl font-bold mb-4 gradient-text">MCTS Algorithm Visualizer</h1>
+            <p class="text-xl text-gray-600 mb-6">Learn Monte Carlo Tree Search through interactive visualization</p>
+            <a href="mcts_visualizer.html" class="inline-block bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition shadow-lg transform hover:scale-105">
+                🎮 Launch Interactive Visualizer →
+            </a>
+        </header>
+
+        <!-- Main Content -->
+        <main class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+            <section class="mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">What is Monte Carlo Tree Search?</h2>
+                <p class="text-lg text-gray-700 mb-4">
+                    Monte Carlo Tree Search (MCTS) is a powerful decision-making algorithm used in artificial intelligence, 
+                    particularly famous for its role in <strong>AlphaGo</strong>, the AI that defeated world champions in the ancient game of Go.
+                </p>
+                <p class="text-lg text-gray-700 mb-4">
+                    Unlike traditional game AI that requires handcrafted evaluation functions, MCTS learns through 
+                    <strong>simulated experience</strong> — playing out thousands of random games to discover which moves lead to victory.
+                </p>
+            </section>
+
+            <section class="mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">How MCTS Works</h2>
+                <p class="text-lg text-gray-700 mb-6">
+                    MCTS builds a search tree through repeated iterations, each consisting of four phases:
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <!-- Selection -->
+                    <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-6 rounded-xl border-2 border-orange-200">
+                        <div class="flex items-center mb-3">
+                            <span class="text-3xl mr-3">🔍</span>
+                            <h3 class="text-xl font-bold text-gray-800">1. Selection</h3>
+                        </div>
+                        <p class="text-gray-700">
+                            Start at the root and traverse the tree, selecting the most promising child nodes using the 
+                            <strong>UCB1 formula</strong> until reaching an unexplored node.
+                        </p>
+                    </div>
+
+                    <!-- Expansion -->
+                    <div class="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl border-2 border-green-200">
+                        <div class="flex items-center mb-3">
+                            <span class="text-3xl mr-3">✨</span>
+                            <h3 class="text-xl font-bold text-gray-800">2. Expansion</h3>
+                        </div>
+                        <p class="text-gray-700">
+                            Add a new child node to the tree by selecting one of the unexplored moves from the current position.
+                        </p>
+                    </div>
+
+                    <!-- Simulation -->
+                    <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl border-2 border-purple-200">
+                        <div class="flex items-center mb-3">
+                            <span class="text-3xl mr-3">🎲</span>
+                            <h3 class="text-xl font-bold text-gray-800">3. Simulation</h3>
+                        </div>
+                        <p class="text-gray-700">
+                            From the new node, play out a complete random game (rollout) until reaching a terminal state 
+                            to get a win, loss, or draw result.
+                        </p>
+                    </div>
+
+                    <!-- Backpropagation -->
+                    <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl border-2 border-blue-200">
+                        <div class="flex items-center mb-3">
+                            <span class="text-3xl mr-3">⬆️</span>
+                            <h3 class="text-xl font-bold text-gray-800">4. Backpropagation</h3>
+                        </div>
+                        <p class="text-gray-700">
+                            Propagate the simulation result back up the tree, updating visit counts and win statistics 
+                            for all nodes along the path.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 p-6 rounded-xl border-2 border-gray-200">
+                    <h4 class="font-bold text-lg text-gray-800 mb-2">The UCB1 Formula</h4>
+                    <p class="text-gray-700 mb-2">MCTS balances <strong>exploitation</strong> (choosing known good moves) and <strong>exploration</strong> (trying less-explored moves) using:</p>
+                    <div class="bg-white p-4 rounded font-mono text-sm text-center border border-gray-300">
+                        UCB1 = (wins / visits) + c × √(ln(parent_visits) / visits)
+                    </div>
+                    <p class="text-gray-600 text-sm mt-2">
+                        The first term favors high win rates; the second term encourages exploring rarely-visited nodes.
+                    </p>
+                </div>
+            </section>
+
+            <section class="mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Why MCTS is Powerful</h2>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="flex items-start">
+                        <span class="text-2xl mr-3 mt-1">✅</span>
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-1">No Evaluation Function</h4>
+                            <p class="text-gray-700">Learns what's good through experience, not hand-coded rules</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <span class="text-2xl mr-3 mt-1">⏱️</span>
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-1">Anytime Algorithm</h4>
+                            <p class="text-gray-700">Can be stopped at any time and return the best move found</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <span class="text-2xl mr-3 mt-1">🎯</span>
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-1">Asymmetric Growth</h4>
+                            <p class="text-gray-700">Focuses resources on promising branches automatically</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start">
+                        <span class="text-2xl mr-3 mt-1">🌍</span>
+                        <div>
+                            <h4 class="font-bold text-gray-800 mb-1">Scales Well</h4>
+                            <p class="text-gray-700">Effective even with enormous game trees</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Applications</h2>
+                <p class="text-lg text-gray-700 mb-4">MCTS has been successfully applied to:</p>
+                <ul class="grid md:grid-cols-2 gap-3 text-gray-700">
+                    <li class="flex items-center">
+                        <span class="text-blue-600 mr-2">▸</span>
+                        <strong>Board games</strong> (Go, Chess, Shogi, Hex)
+                    </li>
+                    <li class="flex items-center">
+                        <span class="text-blue-600 mr-2">▸</span>
+                        <strong>Video games</strong> (RTS, general game playing)
+                    </li>
+                    <li class="flex items-center">
+                        <span class="text-blue-600 mr-2">▸</span>
+                        <strong>Planning problems</strong> (scheduling, optimization)
+                    </li>
+                    <li class="flex items-center">
+                        <span class="text-blue-600 mr-2">▸</span>
+                        <strong>Robot navigation</strong> (path planning)
+                    </li>
+                    <li class="flex items-center">
+                        <span class="text-blue-600 mr-2">▸</span>
+                        <strong>Resource allocation</strong>
+                    </li>
+                    <li class="flex items-center">
+                        <span class="text-blue-600 mr-2">▸</span>
+                        <strong>Medical diagnosis</strong>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">About This Visualizer</h2>
+                <p class="text-lg text-gray-700 mb-4">
+                    This interactive tool lets you watch MCTS in action, step-by-step. You can:
+                </p>
+                <ul class="space-y-2 text-gray-700 mb-6">
+                    <li class="flex items-start">
+                        <span class="text-green-600 font-bold mr-2 mt-1">✓</span>
+                        <span>Watch the search tree grow in real-time as MCTS explores the game space</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-green-600 font-bold mr-2 mt-1">✓</span>
+                        <span>See visit counts, win rates, and UCB values for every node</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-green-600 font-bold mr-2 mt-1">✓</span>
+                        <span>Step through each phase manually to understand the algorithm deeply</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-green-600 font-bold mr-2 mt-1">✓</span>
+                        <span>Adjust iteration counts, speed, and simulation strategies</span>
+                    </li>
+                    <li class="flex items-start">
+                        <span class="text-green-600 font-bold mr-2 mt-1">✓</span>
+                        <span>Play against MCTS or watch it play against random moves</span>
+                    </li>
+                </ul>
+
+                <div class="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-xl border-2 border-blue-200">
+                    <p class="text-lg text-gray-800 mb-4">
+                        <strong>Perfect for:</strong> Students, educators, AI enthusiasts, and anyone curious about how modern game AI works!
+                    </p>
+                    <div class="flex gap-4 flex-wrap">
+                        <a href="docs/mcts-theory.html" class="text-blue-600 hover:text-blue-800 font-semibold underline">
+                            📖 Read the comprehensive MCTS theory guide →
+                        </a>
+                        <a href="docs/how-it-works.html" class="text-blue-600 hover:text-blue-800 font-semibold underline">
+                            🔍 How the visualizer works →
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Call to Action -->
+        <div class="text-center mb-12">
+            <a href="mcts_visualizer.html" class="inline-block bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition shadow-lg transform hover:scale-105">
+                🚀 Start Learning with the Visualizer →
+            </a>
+        </div>
+
+        <!-- Learning Resources -->
+        <section class="bg-white rounded-2xl shadow-xl p-8 mb-8">
+            <h2 class="text-3xl font-bold text-gray-800 mb-4">Learning Resources</h2>
+            
+            <div class="mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">Academic Papers</h3>
+                <ul class="space-y-2">
+                    <li>
+                        <a href="https://ieeexplore.ieee.org/document/6145622" target="_blank" class="text-blue-600 hover:text-blue-800 hover:underline">
+                            Browne et al. (2012) - A Survey of Monte Carlo Tree Search Methods
+                        </a>
+                        <span class="text-gray-600 text-sm"> - Comprehensive survey paper</span>
+                    </li>
+                    <li>
+                        <a href="https://www.nature.com/articles/nature16961" target="_blank" class="text-blue-600 hover:text-blue-800 hover:underline">
+                            Silver et al. (2016) - Mastering the game of Go with deep neural networks and tree search
+                        </a>
+                        <span class="text-gray-600 text-sm"> - The AlphaGo paper</span>
+                    </li>
+                    <li>
+                        <a href="https://arxiv.org/abs/1712.01815" target="_blank" class="text-blue-600 hover:text-blue-800 hover:underline">
+                            Silver et al. (2017) - Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm
+                        </a>
+                        <span class="text-gray-600 text-sm"> - AlphaZero</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="mb-6">
+                <h3 class="text-xl font-semibold text-gray-800 mb-3">Tutorials & Articles</h3>
+                <ul class="space-y-2">
+                    <li>
+                        <a href="https://en.wikipedia.org/wiki/Monte_Carlo_tree_search" target="_blank" class="text-blue-600 hover:text-blue-800 hover:underline">
+                            Wikipedia: Monte Carlo tree search
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://jeffbradberry.com/posts/2015/09/intro-to-monte-carlo-tree-search/" target="_blank" class="text-blue-600 hover:text-blue-800 hover:underline">
+                            Jeff Bradberry's Introduction to MCTS
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="text-center text-gray-600 text-sm">
+            <p class="mb-2">Built with ❤️ for AI education • Open source on <a href="https://github.com/CL-BZH/MCTS-Visualizer" class="text-blue-600 hover:text-blue-800 underline">GitHub</a></p>
+            <p>MIT License • Free to use for learning and teaching</p>
+        </footer>
+    </div>
+</body>
+</html>

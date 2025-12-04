@@ -1,0 +1,107 @@
+MCTS VISUALIZER - COMPLETE PACKAGE
+===================================
+
+This package contains everything you need for learning and deploying MCTS!
+
+WEB FILES (For Deployment):
+---------------------------
+□ index.html              - Landing page with MCTS explanation
+□ mcts_visualizer.html    - Interactive visualization tool
+□ docs/mcts-theory.html   - Comprehensive MCTS theory guide (adapted from your PDF)
+□ docs/how-it-works.html  - Detailed visualizer documentation
+□ docs/how-it-works.md    - Markdown docs (for GitHub)
+
+PYTHON IMPLEMENTATION:
+----------------------
+□ python/pairgame.py      - Command-line MCTS with detailed traces
+□ python/README.md        - Python implementation guide
+
+DOCUMENTATION:
+--------------
+□ README.md               - Main project documentation
+□ CONTRIBUTING.md         - Guide for contributors
+□ FILE_MANIFEST.txt       - This file
+
+PROJECT FILES:
+--------------
+□ LICENSE                 - MIT License (update with your name)
+□ .gitignore             - Git ignore rules
+
+WHAT'S INCLUDED:
+----------------
+
+1. WEB VISUALIZER
+   • Beautiful interactive tree visualization
+   • Step-by-step mode for learning
+   • Adjustable parameters (iterations, speed)
+   • Mobile responsive
+   • No installation needed
+
+2. PYTHON IMPLEMENTATION
+   • Original command-line version
+   • Detailed console traces
+   • Easy to modify and experiment
+   • Perfect for developers
+   • Great for understanding the code
+
+3. COMPLETE DOCUMENTATION
+   • MCTS theory and explanation
+   • How the visualizer works
+   • Deployment guides
+   • Code examples
+
+WHAT TO DO NEXT:
+----------------
+
+FOR PYTHON DEVELOPMENT:
+1. cd python
+2. python pairgame.py
+3. Read python/README.md for configuration options
+4. Experiment with parameters!
+
+FOR LEARNING:
+1. Start with the web visualizer (index.html)
+2. Try step-by-step mode
+3. Read docs/how-it-works.html
+4. Explore the Python code
+5. Experiment with modifications!
+
+FEATURES:
+---------
+✓ Interactive web visualization
+✓ Python implementation with traces
+✓ Complete MCTS algorithm (all 4 phases)
+✓ Multiple rollout strategies
+✓ Step-by-step learning mode
+✓ Documentation
+✓ GitHub Pages ready
+✓ No dependencies (web version)
+✓ Works offline
+✓ Open source (MIT License)
+
+TWO WAYS TO LEARN:
+------------------
+
+VISUAL LEARNERS → Use web visualizer
+  • See the tree grow
+  • Step through phases
+  • Click on nodes
+  • Perfect for teaching
+
+CODE LEARNERS → Use Python implementation
+  • Read the algorithm
+  • See console traces
+  • Modify parameters
+  • Run experiments
+
+BEST APPROACH → Use both!
+  • Visualizer for understanding
+  • Python for experimenting
+
+SUPPORT:
+--------
+- Web Docs: docs/how-it-works.html
+- Python Docs: python/README.md
+- Main README: README.md
+- GitHub Issues: Report bugs or request features
+
